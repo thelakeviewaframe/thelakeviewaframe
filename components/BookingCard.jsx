@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Calendar from './Calendar';
+import { PET_FEE_USD } from '../lib/fees';
 
 // Links to the listings on each platform.
 const AIRBNB_URL = 'https://www.airbnb.com/rooms/1675528160694917343';
@@ -23,6 +24,8 @@ export default function BookingCard({ nightlyRate, cleaningFee, depositPercent, 
   const [range, setRange] = useState({ start: null, end: null });
   const [guestName, setGuestName] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
+  // Pet fee: flat amount per stay, no matter how many pets.
+  const [hasPet, setHasPet] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   // Discount code. promo stores what the server answered; the final amount
@@ -127,7 +130,8 @@ export default function BookingCard({ nightlyRate, cleaningFee, depositPercent, 
   const effectiveCleaningFee = fees?.cleaningFee ?? cleaningFee;
   const effectiveDepositPercent = fees?.depositPercent ?? depositPercent;
 
-  const total = nights > 0 ? Math.round(nightsSubtotal - discount + effectiveCleaningFee) : 0;
+  const petFee = hasPet ? PET_FEE_USD : 0;
+  const total = nights > 0 ? Math.round(nightsSubtotal - discount + effectiveCleaningFee + petFee) : 0;
   const dueNow = Math.round((total * effectiveDepositPercent) / 100);
   const avgNight = nights > 0 ? Math.round(nightsSubtotal / nights) : 0;
 
@@ -167,6 +171,7 @@ export default function BookingCard({ nightlyRate, cleaningFee, depositPercent, 
           guestName: guestName.trim(),
           guestEmail: guestEmail.trim(),
           promoCode: promo ? promo.code : '',
+          hasPet,
         }),
       });
       const data = await res.json();
@@ -219,6 +224,12 @@ export default function BookingCard({ nightlyRate, cleaningFee, depositPercent, 
           border-left: 2px solid #bb8e65;
           font-size: 12.5px; line-height: 1.55; color: #6d5540;
         }
+        .pet-box {
+          margin-top: 16px; display: flex; align-items: flex-start; gap: 10px;
+          font-size: 13.5px; line-height: 1.5; color: #545454; cursor: pointer;
+        }
+        .pet-box input { margin-top: 3px; accent-color: #bb8e65; }
+        .pet-box small { display: block; font-size: 12px; color: #9a9a9a; }
         .promo-box { margin-top: 16px; }
         .promo-box label {
           font-size: 11.5px; font-weight: 600; letter-spacing: .12em;
@@ -320,6 +331,11 @@ export default function BookingCard({ nightlyRate, cleaningFee, depositPercent, 
           <div className="total-line">
             <span>Cleaning fee</span><span>${effectiveCleaningFee}</span>
           </div>
+          {hasPet && (
+            <div className="total-line">
+              <span>Pet fee</span><span>${petFee}</span>
+            </div>
+          )}
           {effectiveDepositPercent < 100 && (
             <div className="total-line"><span>Total</span><span>${total}</span></div>
           )}
@@ -335,6 +351,19 @@ export default function BookingCard({ nightlyRate, cleaningFee, depositPercent, 
       )}
 
       {ruleWarning && <div className="rule-note">{ruleWarning}</div>}
+
+      <label className="pet-box" htmlFor="has-pet">
+        <input
+          id="has-pet"
+          type="checkbox"
+          checked={hasPet}
+          onChange={(e) => setHasPet(e.target.checked)}
+        />
+        <span>
+          Bringing a pet?
+          <small>${PET_FEE_USD} pet fee per stay, no matter how many pets.</small>
+        </span>
+      </label>
 
       <div className="promo-box">
         <label htmlFor="promo-code">Promo code</label>
