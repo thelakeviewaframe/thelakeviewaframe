@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import { getSupabaseServer } from '../../../lib/supabaseClient';
 import { sendEmail } from '../../../lib/email';
+import { PET_FEE_USD } from '../../../lib/fees';
 
 export const dynamic = 'force-dynamic';
 
@@ -83,6 +84,11 @@ export async function POST(request) {
                   ? `<p>Discount code used: <strong>${booking.promo_code}</strong> (saved $${(
                       (booking.discount_cents || 0) / 100
                     ).toFixed(2)} on the nightly rate). The total above already includes it.</p>`
+                  : ''
+              }
+              ${
+                session.metadata?.has_pet === 'yes'
+                  ? `<p><strong>Bringing a pet.</strong> The $${PET_FEE_USD} pet fee is included in the total above.</p>`
                   : ''
               }
               <p>The card is authorized, not charged yet. Choose one:</p>
