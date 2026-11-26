@@ -2,8 +2,9 @@ import Stripe from 'stripe';
 import { randomUUID } from 'crypto';
 import { getSupabaseServer } from '../../../lib/supabaseClient';
 import { evaluatePromo } from '../../../lib/promo';
+import { PET_FEE_USD } from '../../../lib/fees';
 
-// POST /api/checkout  { checkIn, checkOut, guestName, guestEmail, promoCode? }
+// POST /api/checkout  { checkIn, checkOut, guestName, guestEmail, promoCode?, hasPet? }
 //
 // Creates a Stripe session (card authorized but NOT charged, see
 // capture_method: 'manual') and a 'pending' booking. Dates are not blocked
@@ -17,6 +18,7 @@ export async function POST(request) {
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
   const body = await request.json();
   const { checkIn, checkOut, guestName, guestEmail, promoCode } = body;
+  const hasPet = body.hasPet === true;
 
   if (!checkIn || !checkOut || !guestName || !guestEmail) {
     return Response.json({ error: 'Missing required fields' }, { status: 400 });
@@ -137,7 +139,11 @@ export async function POST(request) {
   }
   const discountCents = promo ? promo.discountCents : 0;
 
-  const totalCents = nightsSubtotalCents - discountCents + cleaningFeeCents;
+  // Pet fee: flat per stay, no matter how many pets. Discount codes never
+  // apply to it (they only lower the nightly rate).
+  const petFeeCents = hasPet ? Math.round(PET_FEE_USD * 100) : 0;
+
+  const totalCents = nightsSubtotalCents - discountCents + cleaningFeeCents + petFeeCents;
 
   const depositPercent = Number(process.env.DEPOSIT_PERCENT || 100); // 100 = full payment
   const dueNowCents = Math.round((totalCents * depositPercent) / 100);
@@ -182,14 +188,18 @@ export async function POST(request) {
             description:
               (depositPercent < 100
                 ? `${depositPercent}% deposit, ${nights} night(s), balance due at check-in`
-                : `${nights} night(s) plus cleaning, full payment`) +
+                : `${nights} night(s) plus cleaning${hasPet ? ' and pet fee' : ''}, full payment`) +
               (promo ? `. Includes ${promo.code} discount of $${(discountCents / 100).toFixed(2)}` : ''),
           },
         },
         quantity: 1,
       },
     ],
-    metadata: { booking_id: String(booking.id), promo_code: promo ? promo.code : '' },
+    metadata: {
+      booking_id: String(booking.id),
+      promo_code: promo ? promo.code : '',
+      has_pet: hasPet ? 'yes' : 'no',
+    },
     success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/booking-confirmed?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/?checkout=cancelled`,
   });
