@@ -5,7 +5,7 @@ const PAGE_TITLE = 'Your Hosts';
 const PAGE_DESCRIPTION =
   'Meet Koren and Jess, the hosts of the Lakeview A-Frame in Grand Lake, Colorado, near Rocky Mountain National Park. Book your stay directly with us.';
 
-const STORY_VIDEO_ID = 'KsqSoxXx5Ok';
+const STORY_VIDEO_ID = 'YXNjUOsPe78';
 
 export const metadata = {
   title: PAGE_TITLE,
