@@ -1,4 +1,5 @@
 import './globals.css';
+import AnniversaryBanner from '../components/AnniversaryBanner';
 
 const SITE_TITLE = 'Lakeview A-Frame with Hot Tub near RMNP | Grand Lake, CO';
 const SITE_DESCRIPTION =
@@ -37,7 +38,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <AnniversaryBanner />
+        {children}
+      </body>
     </html>
   );
 }
