@@ -5,6 +5,8 @@ const PAGE_TITLE = 'Your Hosts';
 const PAGE_DESCRIPTION =
   'Meet Koren and Jess, the hosts of the Lakeview A-Frame in Grand Lake, Colorado, near Rocky Mountain National Park. Book your stay directly with us.';
 
+const STORY_VIDEO_ID = 'KsqSoxXx5Ok';
+
 export const metadata = {
   title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
@@ -43,8 +45,24 @@ export default function AboutPage() {
           text-decoration: none; font-size: 15px; font-weight: 500;
         }
         .about-cta:hover { opacity: .9; }
+        .story-section { margin-top: 40px; }
+        .story-section { scroll-margin-top: 80px; }
+        .story-section h2 { margin-bottom: 14px; }
+        .story-eyebrow {
+          font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+          opacity: .7; margin-bottom: 6px !important;
+        }
+        .story-video {
+          position: relative; width: 100%; max-width: 360px;
+          aspect-ratio: 9 / 16; margin: 20px 0 10px;
+          border-radius: 12px; overflow: hidden; background: #000;
+        }
+        .story-video iframe {
+          position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+        }
         @media (max-width: 767px) {
           .about-photo { width: 150px; height: 150px; margin: 20px 0 24px; }
+          .story-section { margin-top: 30px; }
         }
       `}</style>
 
@@ -78,8 +96,38 @@ export default function AboutPage() {
           happy to help however we can.
         </p>
 
+        <section id="our-story" className="story-section" aria-labelledby="story-heading">
+          <p className="story-eyebrow">The Story Behind The Lakeview A-Frame</p>
+          <h2 id="story-heading">From a Vision to a Mountain Retreat</h2>
+          <p><strong>Every great getaway has a story.</strong></p>
+          <p>
+            When we purchased our A-frame in Grand Lake, we had a vision: to create a mountain
+            retreat where families, friends, and loved ones could slow down, reconnect, and make
+            lasting memories.
+          </p>
+          <p>
+            After months of renovations, unexpected challenges, and countless design decisions,
+            The Lakeview A-Frame came to life. Every detail was thoughtfully designed to create a
+            place we would genuinely love to stay in ourselves.
+          </p>
+          <p>
+            Take a look at the journey behind our little mountain getaway. We can&apos;t wait for
+            you to make memories of your own here.
+          </p>
+          <div className="story-video">
+            <iframe
+              src={`https://www.youtube.com/embed/${STORY_VIDEO_ID}?rel=0&playsinline=1`}
+              title="The Story Behind The Lakeview A-Frame"
+              loading="lazy"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
+        </section>
+
         <p style={{ marginTop: 30, marginBottom: 50 }}>
-          <Link href="/" className="about-cta">Check availability</Link>
+          <Link href="/#contact" className="about-cta">Book Your Stay</Link>
         </p>
       </div>
     </main>
